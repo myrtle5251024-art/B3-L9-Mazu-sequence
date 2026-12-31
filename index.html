@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mazu Mania 媽祖繞境：三階段閱讀與口說導覽特訓</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            vermilion: {
+              50: '#fef2f2',
+              100: '#fee2e2',
+              200: '#fecaca',
+              600: '#dc2626',
+              700: '#b91c1c',
+              800: '#991b1b',
+              900: '#7f1d1d',
+            },
+            templeGold: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              200: '#fde68a',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+            },
+            warmBg: '#faf7f2',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"Inter"', 'sans-serif'],
+            en: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #faf7f2;
+      background-image: radial-gradient(#e6dac6 0.8px, transparent 0.8px);
+      background-size: 22px 22px;
+      color: #1f2937;
+    }
+    .chunk-slash {
+      color: #b91c1c;
+      font-weight: 800;
+      margin: 0 0.35rem;
+      display: inline-block;
+    }
+    .stress-word {
+      color: #7f1d1d;
+      font-weight: 800;
+      border-bottom: 3px solid #d97706;
+      background: linear-gradient(180deg, transparent 60%, rgba(251, 191, 36, 0.35) 60%);
+      padding: 0 2px 1px 2px;
+      border-radius: 2px;
+    }
+    .karaoke-active {
+      background-color: #fde68a !important;
+      color: #7f1d1d !important;
+      border-radius: 6px;
+      padding: 0 4px;
+      box-shadow: 0 0 0 2px #d97706;
+      transition: all 0.12s ease;
+    }
+    .dragging {
+      opacity: 0.5;
+      transform: scale(0.97);
+    }
+    .drag-over {
+      border-color: #b91c1c !important;
+      background-color: #fef2f2 !important;
+      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.25);
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.9; }
+      80% { transform: scale(1.22); opacity: 0; }
+      100% { transform: scale(1.22); opacity: 0; }
+    }
+    .recording-pulse {
+      position: relative;
+    }
+    .recording-pulse::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      border: 3px solid #dc2626;
+      animation: pulse-ring 1.25s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    .cert-border {
+      background: linear-gradient(135deg, #fffdf9 0%, #fef8ec 100%);
+      border: 6px double #b91c1c;
+      box-shadow: 0 18px 40px -15px rgba(127, 29, 29, 0.25);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast / Message Box (No alert/confirm) -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-xl shadow-xl font-bold text-sm text-white transition-all max-w-[90vw] text-center"></div>
+
+  <!-- Top Header & Navigation -->
+  <header class="bg-gradient-to-r from-vermilion-800 via-vermilion-700 to-vermilion-800 text-white shadow-lg sticky top-0 z-40 border-b-4 border-templeGold-500">
+    <div class="max-w-6xl mx-auto px-4 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-templeGold-500/20 border border-templeGold-400/60 flex items-center justify-center text-2xl shrink-0">
+            🏮
+          </div>
+          <div>
+            <h1 class="text-base sm:text-xl font-black tracking-wide leading-tight">
+              Mazu Mania 媽祖繞境：<span class="text-templeGold-200">三階段閱讀與口說導覽特訓</span>
+            </h1>
+            <p class="text-[11px] sm:text-xs text-red-100/90">高中英文互動教學｜先排序理解課文脈絡，再配對並進行聽讀錄音特訓</p>
+          </div>
+        </div>
+
+        <!-- Teacher Mode Toggle -->
+        <button
+          id="teacherModeBtn"
+          onclick="toggleTeacherMode()"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border border-templeGold-400/70 bg-vermilion-900/60 hover:bg-vermilion-900 text-templeGold-200 transition cursor-pointer"
+          title="課堂投影專用：一鍵解鎖所有關卡與證書"
+        >
+          <span id="teacherModeIcon">🔒</span>
+          <span id="teacherModeText">老師示範模式</span>
+        </button>
+      </div>
+
+      <!-- 4-Step Progress Bar -->
+      <nav class="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2" aria-label="學習關卡進度">
+        <button id="nav1" onclick="goToStage(1)" class="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold border-2 transition cursor-pointer"></button>
+        <button id="nav2" onclick="goToStage(2)" class="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold border-2 transition"></button>
+        <button id="nav3" onclick="goToStage(3)" class="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold border-2 transition"></button>
+        <button id="nav4" onclick="goToStage(4)" class="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold border-2 transition"></button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
+
+    <!-- Collapsible GitHub Pages Setup Guide -->
+    <details class="bg-white/90 border border-templeGold-200 rounded-2xl shadow-sm overflow-hidden">
+      <summary class="px-4 py-3 text-xs sm:text-sm font-bold text-vermilion-800 cursor-pointer flex items-center justify-between hover:bg-templeGold-50 transition">
+        <span>📁 老師部署小撇步：如何在 GitHub Pages 將預設 SVG 插畫替換為真實照片？</span>
+        <span class="text-templeGold-600 text-xs">點擊展開</span>
+      </summary>
+      <div class="px-4 pb-4 pt-1 text-xs sm:text-sm text-gray-700 space-y-1.5 border-t border-templeGold-100 bg-templeGold-50/40">
+        <p>1. 在您的 GitHub Repository 根目錄下，將本檔案命名為 <code class="bg-gray-100 px-1.5 py-0.5 rounded font-mono text-vermilion-700">index.html</code>。</p>
+        <p>2. 建立一個資料夾命名為 <code class="bg-gray-100 px-1.5 py-0.5 rounded font-mono text-vermilion-700">images/</code>，並放入 10 張對應圖片，依序命名為 <code class="bg-gray-100 px-1.5 py-0.5 rounded font-mono">01.webp</code> 至 <code class="bg-gray-100 px-1.5 py-0.5 rounded font-mono">10.webp</code>。</p>
+        <p>3. 網頁會優先讀取 <code class="bg-gray-100 px-1.5 py-0.5 rounded font-mono">images/01.webp</code>；若尚未上傳圖片，則會自動無縫切換為內建的精緻媽祖繞境 SVG 插畫，開箱即可直接上課使用！</p>
+      </div>
+    </details>
+
+    <!-- ================= STAGE 1: IMAGE SEQUENCING ================= -->
+    <section id="stage1" class="space-y-4">
+      <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-md border-t-4 border-vermilion-700">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-vermilion-100 text-vermilion-800 text-xs font-extrabold mb-1">Stage 1・閱讀理解與圖片排序</span>
+            <h2 class="text-lg sm:text-2xl font-black text-gray-900">依照課文段落順序（P1～P4）排列 10 張圖片</h2>
+            <p class="text-xs sm:text-sm text-vermilion-800 font-bold bg-templeGold-50 border border-templeGold-300 rounded-xl px-3 py-2 mt-2">
+              💡 <strong>即時檢查模式</strong>：已為你固定 4 張『段落錨點』圖片（#1、#3、#6、#10）。每當你移動剩下的 6 張圖片時，系統會<strong>立刻檢查</strong>——放對會直接變成翠綠色鎖定，放錯則會紅框提醒！
+            </p>
+            <p class="text-xs sm:text-sm text-gray-600 mt-1.5">電腦可<strong>拖曳未鎖定的卡片</strong>；手機／平板可點擊卡片上的 <strong>← / → 箭頭</strong>（會自動跳過固定與已排對的卡片），或<strong>點一下卡片再點另一張卡片</strong>互換位置。</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="inline-flex items-center gap-2 bg-templeGold-50 border border-templeGold-200 px-3 py-2 rounded-xl text-xs font-bold text-templeGold-700 cursor-pointer select-none">
+              <input type="checkbox" id="hintToggle" onchange="renderStage1()" class="w-4 h-4 accent-vermilion-700" />
+              顯示段落提示 (P1~P4)
+            </label>
+            <button onclick="shuffleStage1()" class="px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold transition cursor-pointer">
+              🔀 重新洗牌
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-600 bg-warmBg px-3 py-2 rounded-xl border border-amber-200/60">
+          <div>已移動次數：<strong id="s1AttemptsText" class="text-vermilion-700 font-black">0</strong> 次｜已完成鎖定：<strong id="s1CorrectCountText" class="text-emerald-700 font-black">4 / 10</strong></div>
+          <div id="s1StatusText" class="font-bold text-amber-700">提示：每放好一張會立刻顯示是否正確！</div>
+        </div>
+
+        <!-- 10 Image Cards Grid -->
+        <div id="stage1Grid" class="mt-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3"></div>
+
+        <!-- Stage 1 Action Bar -->
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <button onclick="checkStage1()" class="px-5 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-sm border border-gray-300 transition cursor-pointer">
+            🔍 手動檢查全部位置
+          </button>
+          <button id="toStage2Btn" onclick="goToStage(2)" class="hidden px-6 py-3 rounded-xl bg-templeGold-600 hover:bg-templeGold-700 text-white font-black text-sm shadow-md transition cursor-pointer">
+            前往 Stage 2：圖文句子配對 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STAGE 2: SENTENCE MATCHING ================= -->
+    <section id="stage2" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-md border-t-4 border-templeGold-600">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-templeGold-100 text-templeGold-700 text-xs font-extrabold mb-1">Stage 2・圖文配對理解</span>
+            <h2 class="text-lg sm:text-2xl font-black text-gray-900">將 10 個課本核心句配對到正確的圖片</h2>
+            <p class="text-xs sm:text-sm text-gray-600 mt-1">手機推薦操作：<strong>先點擊下方句庫的句子</strong>（會亮黃框），再<strong>點擊上方對應圖片的配對框</strong>即可放入；電腦也支援拖曳。</p>
+          </div>
+          <button onclick="resetStage2Incorrect()" class="px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold transition cursor-pointer">
+            ↺ 重設未鎖定項目
+          </button>
+        </div>
+
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-600 bg-warmBg px-3 py-2 rounded-xl border border-amber-200/60">
+          <div>已正確鎖定：<strong id="s2LockedText" class="text-emerald-700 font-black">0 / 10</strong></div>
+          <div>配對檢查次數：<strong id="s2AttemptsText" class="text-vermilion-700 font-black">0</strong> 次</div>
+        </div>
+
+        <!-- Sentence Bank (Sticky-like feel on top/middle for mobile) -->
+        <div class="mt-4 bg-templeGold-50/70 border-2 border-dashed border-templeGold-400 rounded-2xl p-3 sm:p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs sm:text-sm font-black text-templeGold-700">📝 待配對句庫（點擊選取或拖曳至下方圖片框）</h3>
+            <span id="selectedSentenceBadge" class="hidden text-xs font-bold px-2.5 py-0.5 rounded-full bg-vermilion-700 text-white">已選取句子，請點上方圖片框</span>
+          </div>
+          <div id="sentenceBank" class="flex flex-col gap-2"></div>
+        </div>
+
+        <!-- 10 Ordered Image Slots -->
+        <div id="stage2Slots" class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+        <!-- Stage 2 Action Bar -->
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <button onclick="checkStage2()" class="px-6 py-3 rounded-xl bg-vermilion-700 hover:bg-vermilion-800 text-white font-black text-sm shadow-md hover:shadow-lg transition cursor-pointer">
+            ✅ 檢查配對
+          </button>
+          <button id="toStage3Btn" onclick="goToStage(3)" class="hidden px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-md transition cursor-pointer">
+            前往 Stage 3：聽讀錄音特訓 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STAGE 3: LISTENING & RECORDING STUDIO ================= -->
+    <section id="stage3" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-md border-t-4 border-vermilion-700">
+        <!-- Top Navigator -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-gray-100">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-vermilion-100 text-vermilion-800 text-xs font-extrabold mb-1">Stage 3・聽讀錄音特訓室</span>
+            <h2 class="text-lg sm:text-xl font-black text-gray-900">跟著媽祖繞境，自信說出台灣文化！</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-gray-500">已練習進度</span>
+            <span id="s3ProgressPill" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black">0 / 10</span>
+          </div>
+        </div>
+
+        <!-- Card Selector Pills (1-10) -->
+        <div id="s3Pills" class="mt-4 flex flex-wrap gap-1.5 justify-center"></div>
+
+        <!-- Active Card Content -->
+        <div class="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Left: Image -->
+          <div class="lg:col-span-5 space-y-3">
+            <div class="relative rounded-2xl overflow-hidden border-2 border-templeGold-200 shadow-md bg-gray-100 aspect-[16/10]" id="s3ImageBox"></div>
+            <div class="bg-warmBg rounded-xl p-3 border border-amber-200/70">
+              <div class="flex items-center justify-between text-xs font-bold text-vermilion-700 mb-1">
+                <span id="s3MetaTag">Paragraph 1・Sentence 1 / 10</span>
+                <span id="s3BestScoreBadge" class="px-2 py-0.5 rounded-full bg-gray-200 text-gray-700">尚未評分</span>
+              </div>
+              <p id="s3ZhText" class="text-sm text-gray-700 leading-relaxed font-medium"></p>
+            </div>
+          </div>
+
+          <!-- Right: Scaffolding & Controls -->
+          <div class="lg:col-span-7 space-y-4">
+            <!-- Mode Toggle -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="inline-flex items-center gap-2 bg-vermilion-50 border border-vermilion-200 px-3 py-1.5 rounded-xl text-xs font-bold text-vermilion-800 cursor-pointer select-none">
+                <input type="checkbox" id="chunkToggle" checked onchange="renderStage3Sentence()" class="w-4 h-4 accent-vermilion-700" />
+                節奏斷句與重音模式 ( / 停頓・黃底重讀 )
+              </label>
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold text-gray-500">語速：</span>
+                <button onclick="setSpeed(0.7)" data-speed="0.7" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-bold border transition cursor-pointer">0.7x</button>
+                <button onclick="setSpeed(0.85)" data-speed="0.85" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-bold border transition cursor-pointer">0.85x</button>
+                <button onclick="setSpeed(1.0)" data-speed="1.0" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-bold border transition cursor-pointer">1.0x</button>
+              </div>
+            </div>
+
+            <!-- Sentence Display (Karaoke target) -->
+            <div id="s3SentenceBox" class="bg-white border-2 border-templeGold-300 rounded-2xl p-4 sm:p-5 text-lg sm:text-xl font-en leading-relaxed text-gray-900 shadow-inner min-h-[110px] flex items-center flex-wrap"></div>
+
+            <!-- TTS Playback Controls -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="playSentenceTTS()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-templeGold-600 hover:bg-templeGold-700 text-white font-black text-sm shadow transition cursor-pointer">
+                🔊 聆聽整句示範 (卡拉OK跟讀)
+              </button>
+              <button onclick="stopTTS()" class="px-4 py-2.5 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold text-sm transition cursor-pointer">
+                ⏹ 停止
+              </button>
+            </div>
+
+            <!-- Key Vocabulary Scaffolding -->
+            <div class="bg-templeGold-50/60 border border-templeGold-200 rounded-2xl p-3.5">
+              <h3 class="text-xs font-black text-templeGold-700 mb-2 flex items-center gap-1.5">
+                🧩 掃除攔路虎：重點單字音節拆解（點擊單字可單獨發音）
+              </h3>
+              <div id="s3VocabList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+            </div>
+
+            <!-- Dual Recording & Speech Recognition Controls -->
+            <div class="bg-vermilion-50/60 border-2 border-vermilion-200 rounded-2xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-xs sm:text-sm font-black text-vermilion-800">🎙️ 實戰錄音與即時辨識評分</h3>
+                <span class="text-[11px] text-gray-600">建議使用 Chrome / Edge 瀏覽器體驗最佳</span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button id="recordBtn" onclick="toggleRecording()" class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-vermilion-700 hover:bg-vermilion-800 text-white font-black text-sm shadow-md transition cursor-pointer">
+                  <span>🎤</span>
+                  <span id="recordBtnText">開始朗讀錄音與評分</span>
+                </button>
+                <button id="playMyAudioBtn" onclick="playMyRecording()" disabled class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white border-2 border-gray-300 text-gray-500 font-bold text-xs sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed hover:border-vermilion-600 hover:text-vermilion-700 transition cursor-pointer">
+                  ▶ 播放我的錄音
+                </button>
+              </div>
+
+              <!-- Live Transcript & Diff Result -->
+              <div id="s3FeedbackBox" class="hidden bg-white rounded-xl p-3.5 border border-gray-200 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-gray-600">本次語音辨識結果（已啟用專有名詞與數字寬容比對）：</span>
+                  <span id="s3ScorePill" class="px-2.5 py-0.5 rounded-full text-xs font-black"></span>
+                </div>
+                <p id="s3TranscriptText" class="text-xs text-gray-500 italic bg-gray-50 p-2 rounded-lg"></p>
+                <div id="s3DiffWords" class="text-sm font-en leading-relaxed flex flex-wrap gap-1"></div>
+              </div>
+            </div>
+
+            <!-- Prev / Next / Certificate Buttons -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+              <button onclick="prevCard()" class="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-sm transition cursor-pointer">
+                ← 上一句
+              </button>
+              <button onclick="goToStage(4)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow transition cursor-pointer">
+                🎓 查看完成證書
+              </button>
+              <button onclick="nextCard()" class="px-4 py-2.5 rounded-xl bg-vermilion-700 hover:bg-vermilion-800 text-white font-bold text-sm transition cursor-pointer">
+                下一句 →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STAGE 4: COMPLETION CERTIFICATE ================= -->
+    <section id="stage4" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-md border-t-4 border-emerald-600 max-w-3xl mx-auto">
+        <div class="text-center mb-5">
+          <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold mb-2">🎉 學習歷程結算</span>
+          <h2 class="text-xl sm:text-2xl font-black text-gray-900">Mazu Mania 口說導覽完成證書</h2>
+          <p class="text-xs sm:text-sm text-gray-600 mt-1">請輸入班級、座號與姓名，即可生成專屬通關證書供<strong>截圖繳交至 Google Classroom</strong>！</p>
+        </div>
+
+        <!-- Student Info Inputs -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5 bg-warmBg p-4 rounded-xl border border-amber-200/70">
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">班級 (Class)</label>
+            <input id="inputClass" type="text" placeholder="例：高一甲班 / 101" oninput="updateCertificate()" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-vermilion-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">座號 (Seat No.)</label>
+            <input id="inputSeat" type="text" placeholder="例：12" oninput="updateCertificate()" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-vermilion-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">姓名 (Name)</label>
+            <input id="inputName" type="text" placeholder="例：王小明" oninput="updateCertificate()" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-vermilion-600" />
+          </div>
+        </div>
+
+        <!-- Screenshot-Ready Certificate Card -->
+        <div id="certificateCard" class="cert-border rounded-2xl p-6 sm:p-8 text-center relative overflow-hidden">
+          <div class="text-4xl mb-2">🏮 🏆 🏮</div>
+          <p class="text-xs font-extrabold tracking-[0.2em] text-templeGold-700 uppercase">Certificate of Cultural English Achievement</p>
+          <h3 class="text-2xl sm:text-3xl font-black text-vermilion-800 mt-1">媽祖繞境英語口說導覽・通關證書</h3>
+
+          <div class="my-5 py-3 border-y border-templeGold-200">
+            <p class="text-sm text-gray-600">茲證明</p>
+            <p class="text-xl sm:text-2xl font-black text-gray-900 mt-1">
+              <span id="certClass">（班級）</span>
+              <span class="mx-2 text-templeGold-600">|</span>
+              <span id="certSeat">（座號）</span> 號
+              <span class="mx-2 text-templeGold-600">|</span>
+              <span id="certName" class="text-vermilion-700 underline decoration-templeGold-400 decoration-2 underline-offset-4">（姓名）</span>
+            </p>
+            <p class="text-xs sm:text-sm text-gray-600 mt-2">已完成高中英文第九課《Mazu Mania》三階段閱讀排序、圖文配對與口說導覽特訓。</p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 text-center my-4">
+            <div class="bg-white/90 rounded-xl p-3 border border-amber-200">
+              <div class="text-[11px] font-bold text-gray-500">Stage 1 排序嘗試</div>
+              <div id="certS1Attempts" class="text-xl font-black text-vermilion-700 mt-0.5">0 次</div>
+            </div>
+            <div class="bg-white/90 rounded-xl p-3 border border-amber-200">
+              <div class="text-[11px] font-bold text-gray-500">Stage 2 配對完成</div>
+              <div id="certS2Accuracy" class="text-xl font-black text-emerald-700 mt-0.5">0 / 10</div>
+            </div>
+            <div class="bg-white/90 rounded-xl p-3 border border-amber-200">
+              <div class="text-[11px] font-bold text-gray-500">Stage 3 平均口說分</div>
+              <div id="certS3Avg" class="text-xl font-black text-templeGold-700 mt-0.5">0%</div>
+            </div>
+          </div>
+
+          <div class="mt-5 flex flex-wrap items-center justify-between text-[11px] text-gray-500 font-medium px-2">
+            <span>認證日期：<strong id="certDate"></strong></span>
+            <span>練習句子數：<strong id="certPracticed">0 / 10</strong> 句</span>
+          </div>
+        </div>
+
+        <div class="mt-5 flex flex-wrap justify-center gap-3">
+          <button onclick="goToStage(3)" class="px-5 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-sm transition cursor-pointer">
+            ← 返回繼續練習口說
+          </button>
+          <button onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-vermilion-700 hover:bg-vermilion-800 text-white font-bold text-sm shadow transition cursor-pointer">
+            🖨️ 列印 / 另存 PDF
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="text-center text-xs text-gray-500 py-6 px-4">
+    Mazu Mania: A Great Pilgrimage That Unifies the People｜高中英文互動口說導覽練習網頁（支援 GitHub Pages 單檔部署）
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. Core Data: 10 Mazu Pilgrimage Sentences (P1 ~ P4)
+    // =========================================================================
+    const MAZU_DATA = [
+      {
+        id: 1,
+        paragraph: 'P1',
+        paragraphLabel: 'Paragraph 1',
+        title: '萬人盛會（超過五百萬人）',
+        img: 'images/01.webp',
+        en: 'Every year, more than five million people participate in the Mazu pilgrimage.',
+        zh: '每年有超過五百萬人參與媽祖繞境。',
+        chunks: ['Every year,', 'more than five million people', 'participate in', 'the Mazu pilgrimage.'],
+        stressWords: ['Every', 'year', 'five', 'million', 'people', 'participate', 'Mazu', 'pilgrimage'],
+        vocab: [
+          { word: 'participate', syllables: 'par-tic-i-pate', kk: '[pɑrˋtɪsə͵pet]', zh: '參與' },
+          { word: 'pilgrimage', syllables: 'pil-grim-age', kk: '[ˋpɪlgrəmɪdʒ]', zh: '朝聖之旅' },
+          { word: 'million', syllables: 'mil-lion', kk: '[ˋmɪljən]', zh: '百萬' }
+        ],
+        emoji: '🏮',
+        color: '#b91c1c'
+      },
+      {
+        id: 2,
+        paragraph: 'P1',
+        paragraphLabel: 'Paragraph 1',
+        title: '世界最大生日派對與煙火',
+        img: 'images/02.webp',
+        en: "It is no exaggeration to say that this event might just be the world's largest and wildest birthday party.",
+        zh: '毫不誇張地說，這活動簡直是世界上規模最大、最狂熱的生日派對。',
+        chunks: ['It is no exaggeration', 'to say that', 'this event might just be', "the world's largest and wildest", 'birthday party.'],
+        stressWords: ['exaggeration', 'say', 'event', 'largest', 'wildest', 'birthday', 'party'],
+        vocab: [
+          { word: 'exaggeration', syllables: 'ex-ag-ger-a-tion', kk: '[ɪg͵zædʒəˋreʃən]', zh: '誇張；誇大' },
+          { word: 'largest', syllables: 'lar-gest', kk: '[ˋlɑrdʒɪst]', zh: '最大的' },
+          { word: 'wildest', syllables: 'wil-dest', kk: '[ˋwaɪldɪst]', zh: '最狂熱的' }
+        ],
+        emoji: '🎂',
+        color: '#d97706'
+      },
+      {
+        id: 3,
+        paragraph: 'P2',
+        paragraphLabel: 'Paragraph 2',
+        title: '大甲鎮瀾宮（起點與誕辰）',
+        img: 'images/03.webp',
+        en: "The pilgrimage, which honors the sea goddess Mazu, sets out from Dajia's Zhenlan Temple around her birthday, the twenty-third day of the third month on Taiwan's lunar calendar.",
+        zh: '這項敬奉海神媽祖的朝聖之旅，約在農曆三月二十三日媽祖誕辰前後，從大甲鎮瀾宮起駕出發。',
+        chunks: ['The pilgrimage,', 'which honors the sea goddess Mazu,', "sets out from Dajia's Zhenlan Temple", 'around her birthday,', 'the twenty-third day of the third month', "on Taiwan's lunar calendar."],
+        stressWords: ['pilgrimage', 'honors', 'goddess', 'Mazu', 'Zhenlan', 'Temple', 'birthday', 'lunar', 'calendar'],
+        vocab: [
+          { word: 'goddess', syllables: 'god-dess', kk: '[ˋgɑdɪs]', zh: '女神' },
+          { word: 'lunar', syllables: 'lu-nar', kk: '[ˋlunɚ]', zh: '陰曆的' },
+          { word: 'calendar', syllables: 'cal-en-dar', kk: '[ˋkæləndɚ]', zh: '曆法；日曆' }
+        ],
+        emoji: '⛩️',
+        color: '#991b1b'
+      },
+      {
+        id: 4,
+        paragraph: 'P2',
+        paragraphLabel: 'Paragraph 2',
+        title: '徒步 300 公里訪百廟',
+        img: 'images/04.webp',
+        en: 'At the chosen time, some 200,000 pilgrims set out from Zhenlan Temple on foot and visit more than 100 temples over the course of nine days.',
+        zh: '在吉時，約二十萬名香客從鎮瀾宮徒步出發，在九天裡走訪超過一百座廟宇。',
+        chunks: ['At the chosen time,', 'some 200,000 pilgrims', 'set out from Zhenlan Temple on foot', 'and visit more than 100 temples', 'over the course of nine days.'],
+        stressWords: ['chosen', 'time', 'pilgrims', 'foot', 'visit', 'temples', 'nine', 'days'],
+        vocab: [
+          { word: 'pilgrims', syllables: 'pil-grims', kk: '[ˋpɪlgrɪmz]', zh: '朝聖者；香客' },
+          { word: 'chosen', syllables: 'cho-sen', kk: '[ˋtʃozən]', zh: '選定的' },
+          { word: 'course', syllables: 'course', kk: '[kors]', zh: '過程；期間' }
+        ],
+        emoji: '🚶',
+        color: '#b45309'
+      },
+      {
+        id: 5,
+        paragraph: 'P2',
+        paragraphLabel: 'Paragraph 2',
+        title: '媽祖神轎隨行護佑',
+        img: 'images/05.webp',
+        en: 'They are accompanied every step of the way by a statue of Mazu, which is carried in a sedan chair.',
+        zh: '他們每一步都有媽祖神像隨行，神像安座在神轎中由人扛抬。',
+        chunks: ['They are accompanied', 'every step of the way', 'by a statue of Mazu,', 'which is carried', 'in a sedan chair.'],
+        stressWords: ['accompanied', 'every', 'step', 'statue', 'Mazu', 'carried', 'sedan', 'chair'],
+        vocab: [
+          { word: 'accompanied', syllables: 'ac-com-pa-nied', kk: '[əˋkʌmpənɪd]', zh: '陪伴' },
+          { word: 'statue', syllables: 'stat-ue', kk: '[ˋstætʃu]', zh: '神像；雕像' },
+          { word: 'sedan chair', syllables: 'se-dan chair', kk: '[sɪˋdæn tʃɛr]', zh: '轎子' }
+        ],
+        emoji: '🪑',
+        color: '#dc2626'
+      },
+      {
+        id: 6,
+        paragraph: 'P3',
+        paragraphLabel: 'Paragraph 3',
+        title: '鑼鼓鞭炮與人潮',
+        img: 'images/06.webp',
+        en: 'Throngs of people fill the streets, while the explosive sounds of drums, horns, fireworks, and firecrackers pierce the air.',
+        zh: '人群擠滿街道，鑼鼓、號角、煙火與鞭炮聲震耳欲聾，劃破天際。',
+        chunks: ['Throngs of people fill the streets,', 'while the explosive sounds', 'of drums, horns, fireworks, and firecrackers', 'pierce the air.'],
+        stressWords: ['Throngs', 'people', 'streets', 'explosive', 'drums', 'horns', 'fireworks', 'firecrackers', 'pierce'],
+        vocab: [
+          { word: 'explosive', syllables: 'ex-plo-sive', kk: '[ɪkˋsplosɪv]', zh: '震耳欲聾的' },
+          { word: 'firecrackers', syllables: 'fire-crack-ers', kk: '[ˋfaɪr͵krækɚz]', zh: '鞭炮' },
+          { word: 'pierce', syllables: 'pierce', kk: '[pɪrs]', zh: '劃破；穿過' }
+        ],
+        emoji: '🎆',
+        color: '#991b1b'
+      },
+      {
+        id: 7,
+        paragraph: 'P3',
+        paragraphLabel: 'Paragraph 3',
+        title: '神轎出廟群眾送行',
+        img: 'images/07.webp',
+        en: 'When the statue of Mazu finally emerges from the temple in her sedan chair, the crowd surrounds her, excited to send her off on her long journey.',
+        zh: '當媽祖神像乘著神轎終於走出廟宇時，群眾簇擁著祂，興奮地為祂的長途旅程送行。',
+        chunks: ['When the statue of Mazu', 'finally emerges from the temple', 'in her sedan chair,', 'the crowd surrounds her,', 'excited to send her off', 'on her long journey.'],
+        stressWords: ['statue', 'emerges', 'temple', 'crowd', 'surrounds', 'excited', 'send', 'journey'],
+        vocab: [
+          { word: 'emerges', syllables: 'e-mer-ges', kk: '[ɪˋmɝdʒɪz]', zh: '出現；現身' },
+          { word: 'surrounds', syllables: 'sur-rounds', kk: '[səˋraʊndz]', zh: '包圍；簇擁' },
+          { word: 'journey', syllables: 'jour-ney', kk: '[ˋdʒɝnɪ]', zh: '旅程' }
+        ],
+        emoji: '🙌',
+        color: '#b91c1c'
+      },
+      {
+        id: 8,
+        paragraph: 'P3',
+        paragraphLabel: 'Paragraph 3',
+        title: '跪伏「鑽轎腳」求平安',
+        img: 'images/08.webp',
+        en: 'Some even kneel or lie face down on the pavement to allow the sedan chair to pass over them, which symbolizes their hope for good luck.',
+        zh: '有些人甚至跪在或趴在路面上，讓神轎從他們上方經過，象徵祈求好運。',
+        chunks: ['Some even kneel', 'or lie face down on the pavement', 'to allow the sedan chair', 'to pass over them,', 'which symbolizes their hope', 'for good luck.'],
+        stressWords: ['kneel', 'face', 'pavement', 'allow', 'pass', 'symbolizes', 'hope', 'luck'],
+        vocab: [
+          { word: 'kneel', syllables: 'kneel', kk: '[nil]', zh: '跪下' },
+          { word: 'pavement', syllables: 'pave-ment', kk: '[ˋpevmənt]', zh: '路面' },
+          { word: 'symbolizes', syllables: 'sym-bo-li-zes', kk: '[ˋsɪmbə͵laɪzɪz]', zh: '象徵' }
+        ],
+        emoji: '🙏',
+        color: '#b45309'
+      },
+      {
+        id: 9,
+        paragraph: 'P3',
+        paragraphLabel: 'Paragraph 3',
+        title: '沿途奉茶與免費食宿',
+        img: 'images/09.webp',
+        en: 'In the meantime, locals show their hospitality by enthusiastically offering free food, washing facilities, and accommodations to passing pilgrims.',
+        zh: '同時，當地居民展現好客精神，熱情地提供免費食物、盥洗設施與住宿給路過的香客。',
+        chunks: ['In the meantime,', 'locals show their hospitality', 'by enthusiastically offering', 'free food, washing facilities,', 'and accommodations', 'to passing pilgrims.'],
+        stressWords: ['locals', 'hospitality', 'enthusiastically', 'offering', 'free', 'food', 'facilities', 'accommodations'],
+        vocab: [
+          { word: 'hospitality', syllables: 'hos-pi-tal-i-ty', kk: '[͵hɑspɪˋtælətɪ]', zh: '好客' },
+          { word: 'enthusiastically', syllables: 'en-thu-si-as-ti-cal-ly', kk: '[ɪn͵θjuzɪˋæstɪkəlɪ]', zh: '熱情地' },
+          { word: 'accommodations', syllables: 'ac-com-mo-da-tions', kk: '[ə͵kɑməˋdeʃənz]', zh: '住宿' }
+        ],
+        emoji: '🍉',
+        color: '#059669'
+      },
+      {
+        id: 10,
+        paragraph: 'P4',
+        paragraphLabel: 'Paragraph 4',
+        title: '跨文化共融結語',
+        img: 'images/10.webp',
+        en: 'Over the years, the Mazu pilgrimage has transformed into more than just a religious ritual, and every year it attracts all manner of people—young and old, foreign and Taiwanese.',
+        zh: '多年來，媽祖繞境已轉變為不僅僅是宗教儀式，每年吸引各式各樣的人——不分老幼、外國或台灣人。',
+        chunks: ['Over the years,', 'the Mazu pilgrimage has transformed', 'into more than just a religious ritual,', 'and every year it attracts', 'all manner of people—', 'young and old, foreign and Taiwanese.'],
+        stressWords: ['years', 'transformed', 'religious', 'ritual', 'attracts', 'manner', 'young', 'old', 'foreign', 'Taiwanese'],
+        vocab: [
+          { word: 'transformed', syllables: 'trans-formed', kk: '[trænsˋfɔrmd]', zh: '轉變' },
+          { word: 'religious', syllables: 're-li-gious', kk: '[rɪˋlɪdʒəs]', zh: '宗教的' },
+          { word: 'ritual', syllables: 'rit-u-al', kk: '[ˋrɪtʃʊəl]', zh: '儀式' }
+        ],
+        emoji: '🌏',
+        color: '#1d4ed8'
+      }
+    ];
+
+    // =========================================================================
+    // 2. App State
+    // =========================================================================
+    const state = {
+      currentStage: 1,
+      teacherMode: false,
+      unlockedStages: { 1: true, 2: false, 3: false, 4: false },
+      s1Order: [],
+      s1Attempts: 0,
+      s1Errors: new Set(),
+      s1Solved: new Set(), // Dynamically locked cards that are placed correctly
+      s1SelectedIdx: null,
+      s1Completed: false,
+      s2Bank: [],
+      s2Slots: {},
+      s2Locked: new Set(),
+      s2Attempts: 0,
+      s2SelectedSentenceId: null,
+      s2Completed: false,
+      s3Index: 0,
+      s3Speed: 0.85,
+      s3Scores: {},
+      myAudioUrls: {},
+      isRecording: false
+    };
+
+    // =========================================================================
+    // 4. Stage 1: Image Sequencing (4 Anchors + Instant Check & Lock)
+    // =========================================================================
+    const S1_LOCKED_INDICES = new Set([0, 2, 5, 9]); // #1 (P1), #3 (P2), #6 (P3), #10 (P4)
+
+    function isS1Anchor(idx) {
+      return S1_LOCKED_INDICES.has(idx);
+    }
+
+    function isS1Locked(idx) {
+      return S1_LOCKED_INDICES.has(idx) || state.s1Solved.has(idx);
+    }
+
+    function shuffleStage1() {
+      const unlockedIndices = [];
+      const unlockedIds = [];
+      MAZU_DATA.forEach((d, idx) => {
+        if (!isS1Anchor(idx)) {
+          unlockedIndices.push(idx);
+          unlockedIds.push(d.id);
+        }
+      });
+
+      // Keep shuffling until no movable card accidentally starts in its solved spot
+      let shuffledUnlocked = shuffleArray(unlockedIds);
+      let tries = 0;
+      while (
+        tries < 15 &&
+        unlockedIndices.some((targetIdx, i) => shuffledUnlocked[i] === targetIdx + 1)
+      ) {
+        shuffledUnlocked = shuffleArray(unlockedIds);
+        tries++;
+      }
+
+      const order = new Array(MAZU_DATA.length);
+      MAZU_DATA.forEach((d, idx) => {
+        if (isS1Anchor(idx)) order[idx] = d.id;
+      });
+      unlockedIndices.forEach((targetIdx, i) => {
+        order[targetIdx] = shuffledUnlocked[i];
+      });
+
+      state.s1Order = order;
+      state.s1Errors.clear();
+      state.s1Solved.clear();
+      state.s1SelectedIdx = null;
+      state.s1Attempts = 0;
+      state.s1Completed = false;
+      document.getElementById('toStage2Btn')?.classList.add('hidden');
+      const statusEl = document.getElementById('s1StatusText');
+      if (statusEl) {
+        statusEl.textContent = '提示：每放好一張會立刻顯示是否正確！';
+        statusEl.className = 'font-bold text-amber-700';
+      }
+      renderStage1();
+    }
+
+    function getAdjacentUnlockedIdx(idx, dir) {
+      let next = idx + dir;
+      while (next >= 0 && next < state.s1Order.length) {
+        if (!isS1Locked(next)) return next;
+        next += dir;
+      }
+      return -1;
+    }
+
+    function swapS1(i, j) {
+      if (i < 0 || j < 0 || i >= state.s1Order.length || j >= state.s1Order.length) return;
+      if (isS1Locked(i) || isS1Locked(j)) return;
+
+      const temp = state.s1Order[i];
+      state.s1Order[i] = state.s1Order[j];
+      state.s1Order[j] = temp;
+      state.s1Attempts++;
+
+      // Instant check on both swapped positions
+      let newlyCorrect = 0;
+      let newlyWrong = 0;
+      [i, j].forEach(pos => {
+        if (state.s1Order[pos] === pos + 1) {
+          state.s1Solved.add(pos);
+          state.s1Errors.delete(pos);
+          newlyCorrect++;
+        } else {
+          state.s1Errors.add(pos);
+          newlyWrong++;
+        }
+      });
+
+      renderStage1();
+
+      // Check if all 10 cards are now in their correct positions
+      const allCorrect = state.s1Order.every((id, idx) => id === idx + 1);
+      if (allCorrect) {
+        state.s1Completed = true;
+        state.unlockedStages[2] = true;
+        document.getElementById('toStage2Btn').classList.remove('hidden');
+        document.getElementById('s1StatusText').textContent = '🎉 全部 10 張排序正確！已解鎖 Stage 2！';
+        document.getElementById('s1StatusText').className = 'font-black text-emerald-700';
+        renderNav();
+        showToast('🎉 太棒了！全部 10 張圖片都排對了，已自動解鎖 Stage 2！', 'success');
+      } else if (newlyCorrect > 0) {
+        document.getElementById('s1StatusText').textContent = `✅ 太好了！剛才排對了 ${newlyCorrect} 張，已用翠綠框鎖定！`;
+        document.getElementById('s1StatusText').className = 'font-bold text-emerald-700';
+        showToast(`✅ 正確固定！你剛剛把 ${newlyCorrect} 張圖片放到正確位置了！`, 'success');
+      } else if (newlyWrong > 0) {
+        document.getElementById('s1StatusText').textContent = '❌ 位置不對，再試試看（紅框卡片可繼續調整）！';
+        document.getElementById('s1StatusText').className = 'font-bold text-vermilion-700';
+        showToast('❌ 位置不對，再試試看！', 'error');
+      }
+    }
+
+    function handleS1CardTap(idx) {
+      if (isS1Anchor(idx)) {
+        showToast('這張是固定的「段落錨點」，無法移動喔！', 'info');
+        return;
+      }
+      if (state.s1Solved.has(idx)) {
+        showToast('這張已經正確固定了，不用再移動囉！', 'success');
+        return;
+      }
+      if (state.s1SelectedIdx === null) {
+        state.s1SelectedIdx = idx;
+        renderStage1();
+      } else if (state.s1SelectedIdx === idx) {
+        state.s1SelectedIdx = null;
+        renderStage1();
+      } else {
+        const fromIdx = state.s1SelectedIdx;
+        state.s1SelectedIdx = null;
+        swapS1(fromIdx, idx);
+      }
+    }
+
+    let dragS1Idx = null;
+    function renderStage1() {
+      const grid = document.getElementById('stage1Grid');
+      const showHints = document.getElementById('hintToggle').checked;
+      document.getElementById('s1AttemptsText').textContent = state.s1Attempts;
+      const correctCountEl = document.getElementById('s1CorrectCountText');
+      if (correctCountEl) {
+        correctCountEl.textContent = `${S1_LOCKED_INDICES.size + state.s1Solved.size} / 10`;
+      }
+
+      grid.innerHTML = state.s1Order.map((id, idx) => {
+        const item = MAZU_DATA.find(d => d.id === id);
+        const anchor = isS1Anchor(idx);
+        const solved = state.s1Solved.has(idx);
+        const locked = anchor || solved;
+        const isErr = !locked && state.s1Errors.has(idx);
+        const isSel = !locked && state.s1SelectedIdx === idx;
+        const prevUnlocked = !locked ? getAdjacentUnlockedIdx(idx, -1) : -1;
+        const nextUnlocked = !locked ? getAdjacentUnlockedIdx(idx, 1) : -1;
+
+        const borderClass = anchor
+          ? 'border-templeGold-500 ring-2 ring-templeGold-200 bg-templeGold-50/70'
+          : solved
+          ? 'border-emerald-500 ring-2 ring-emerald-200 bg-emerald-50/70'
+          : isSel
+          ? 'border-templeGold-500 ring-4 ring-templeGold-200 scale-[1.02] bg-white'
+          : isErr
+          ? 'border-vermilion-600 ring-2 ring-vermilion-200 bg-vermilion-50'
+          : 'border-gray-200 bg-white';
+
+        const topRightBadge = anchor
+          ? `<span class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-templeGold-500 text-white text-[10px] font-black shadow">🔒 段落錨點</span>`
+          : solved
+          ? `<span class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black shadow">✅ 正確固定</span>`
+          : showHints
+          ? `<span class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-templeGold-500 text-white text-[10px] font-black">${item.paragraph}</span>`
+          : '';
+
+        return `
+          <div
+            draggable="${!locked}"
+            ondragstart="if(${locked}){event.preventDefault();return;}dragS1Idx=${idx};this.classList.add('dragging');"
+            ondragend="this.classList.remove('dragging');"
+            ondragover="if(!${locked}){event.preventDefault();this.classList.add('drag-over');}"
+            ondragleave="this.classList.remove('drag-over');"
+            ondrop="event.preventDefault();this.classList.remove('drag-over');if(!${locked} && dragS1Idx!==null && dragS1Idx!==${idx}){swapS1(dragS1Idx,${idx});dragS1Idx=null;}"
+            class="rounded-2xl border-2 overflow-hidden shadow-sm transition-all flex flex-col ${borderClass}"
+          >
+            <div class="relative aspect-[16/10] ${locked ? 'cursor-default' : 'cursor-pointer'}" onclick="handleS1CardTap(${idx})">
+              ${createImgTag(item)}
+              <span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full ${anchor ? 'bg-templeGold-600' : solved ? 'bg-emerald-700' : 'bg-black/70'} text-white text-[11px] font-black">#${idx + 1}</span>
+              ${topRightBadge}
+              ${isErr ? `<span class="absolute bottom-1.5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-vermilion-700 text-white text-[10px] font-bold whitespace-nowrap">❌ 位置不對，再試試看</span>` : ''}
+            </div>
+            <div class="p-2 flex flex-col gap-1.5 flex-1 justify-between">
+              <p class="text-xs font-bold text-gray-800 text-center truncate">${item.title}</p>
+              ${anchor
+                ? `<div class="py-1 rounded-lg bg-templeGold-100 border border-templeGold-300 text-templeGold-700 text-[11px] font-black text-center">🔒 已固定（${item.paragraph} 錨點）</div>`
+                : solved
+                ? `<div class="py-1 rounded-lg bg-emerald-100 border border-emerald-300 text-emerald-800 text-[11px] font-black text-center">✅ 已排對鎖定</div>`
+                : `<div class="flex items-center justify-between gap-1">
+                    <button onclick="swapS1(${idx}, ${prevUnlocked})" ${prevUnlocked === -1 ? 'disabled' : ''} class="flex-1 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 disabled:opacity-30 text-xs font-black cursor-pointer">←</button>
+                    <button onclick="handleS1CardTap(${idx})" class="flex-1 py-1 rounded-lg ${isSel ? 'bg-templeGold-500 text-white' : 'bg-amber-50 text-amber-800'} text-[11px] font-bold cursor-pointer">${isSel ? '已選取' : '互換'}</button>
+                    <button onclick="swapS1(${idx}, ${nextUnlocked})" ${nextUnlocked === -1 ? 'disabled' : ''} class="flex-1 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 disabled:opacity-30 text-xs font-black cursor-pointer">→</button>
+                  </div>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function checkStage1() {
+      state.s1Errors.clear();
+      state.s1Order.forEach((id, idx) => {
+        if (!isS1Anchor(idx)) {
+          if (id === idx + 1) {
+            state.s1Solved.add(idx);
+          } else {
+            state.s1Errors.add(idx);
+          }
+        }
+      });
+      renderStage1();
+
+      if (state.s1Errors.size === 0) {
+        state.s1Completed = true;
+        state.unlockedStages[2] = true;
+        document.getElementById('toStage2Btn').classList.remove('hidden');
+        document.getElementById('s1StatusText').textContent = '🎉 全部排序正確！已解鎖 Stage 2！';
+        document.getElementById('s1StatusText').className = 'font-black text-emerald-700';
+        renderNav();
+        showToast('太棒了！全部 10 張圖片都排對了，已解鎖 Stage 2！', 'success');
+      } else {
+        document.getElementById('s1StatusText').textContent = `還有 ${state.s1Errors.size} 張圖片位置不對（已用紅框標示），再試一次吧！`;
+        document.getElementById('s1StatusText').className = 'font-bold text-vermilion-700';
+        showToast(`還有 ${state.s1Errors.size} 張圖片位置不正確，請調整紅框卡片。`, 'error');
+      }
+    }
+
+    // =========================================================================
+    // 5. Stage 2: Sentence Matching (Tap-first + Drag & Drop)
+    // =========================================================================
+    function initStage2() {
+      state.s2Bank = shuffleArray(MAZU_DATA.map(d => d.id));
+      state.s2Slots = {};
+      state.s2Locked.clear();
+      state.s2SelectedSentenceId = null;
+    }
+
+    function resetStage2Incorrect() {
+      Object.keys(state.s2Slots).forEach(imgId => {
+        const numId = Number(imgId);
+        if (!state.s2Locked.has(numId)) {
+          delete state.s2Slots[numId];
+        }
+      });
+      state.s2SelectedSentenceId = null;
+      renderStage2();
+    }
+
+    function selectBankSentence(sentId) {
+      state.s2SelectedSentenceId = state.s2SelectedSentenceId === sentId ? null : sentId;
+      renderStage2();
+    }
+
+    function placeSentenceInSlot(imgId, sentId) {
+      if (state.s2Locked.has(imgId)) return;
+      // Remove sentId if already placed somewhere else unlocked
+      Object.keys(state.s2Slots).forEach(k => {
+        if (state.s2Slots[k] === sentId && !state.s2Locked.has(Number(k))) {
+          delete state.s2Slots[k];
+        }
+      });
+      state.s2Slots[imgId] = sentId;
+      state.s2SelectedSentenceId = null;
+      renderStage2();
+    }
+
+    function removeSentenceFromSlot(imgId) {
+      if (state.s2Locked.has(imgId)) return;
+      delete state.s2Slots[imgId];
+      renderStage2();
+    }
+
+    let dragSentId = null;
+    function renderStage2() {
+      document.getElementById('s2LockedText').textContent = `${state.s2Locked.size} / 10`;
+      document.getElementById('s2AttemptsText').textContent = state.s2Attempts;
+
+      const badge = document.getElementById('selectedSentenceBadge');
+      badge.classList.toggle('hidden', state.s2SelectedSentenceId === null);
+
+      const usedSentIds = new Set(Object.values(state.s2Slots));
+      const bankEl = document.getElementById('sentenceBank');
+      const available = state.s2Bank.filter(id => !usedSentIds.has(id));
+
+      if (available.length === 0) {
+        bankEl.innerHTML = `<p class="text-xs text-center text-emerald-700 font-bold py-2">所有句子都已放入圖片框中，請點擊下方「檢查配對」！</p>`;
+      } else {
+        bankEl.innerHTML = available.map(sentId => {
+          const item = MAZU_DATA.find(d => d.id === sentId);
+          const isSel = state.s2SelectedSentenceId === sentId;
+          return `
+            <div
+              draggable="true"
+              ondragstart="dragSentId=${sentId};this.classList.add('dragging');"
+              ondragend="this.classList.remove('dragging');"
+              onclick="selectBankSentence(${sentId})"
+              class="p-2.5 sm:p-3 rounded-xl border-2 text-xs sm:text-sm font-en cursor-pointer transition select-none ${
+                isSel
+                  ? 'bg-vermilion-700 text-white border-vermilion-900 shadow-md'
+                  : 'bg-white text-gray-800 border-amber-200 hover:border-vermilion-500'
+              }"
+            >
+              ${item.en}
+            </div>
+          `;
+        }).join('');
+      }
+
+      const slotsEl = document.getElementById('stage2Slots');
+      slotsEl.innerHTML = MAZU_DATA.map(imgItem => {
+        const assignedId = state.s2Slots[imgItem.id];
+        const assignedSent = assignedId ? MAZU_DATA.find(d => d.id === assignedId) : null;
+        const isLocked = state.s2Locked.has(imgItem.id);
+
+        return `
+          <div
+            ondragover="event.preventDefault();if(!${isLocked})this.classList.add('drag-over');"
+            ondragleave="this.classList.remove('drag-over');"
+            ondrop="event.preventDefault();this.classList.remove('drag-over');if(dragSentId!==null && !${isLocked}){placeSentenceInSlot(${imgItem.id},dragSentId);dragSentId=null;}"
+            onclick="if(!${isLocked} && state.s2SelectedSentenceId!==null){placeSentenceInSlot(${imgItem.id},state.s2SelectedSentenceId);}"
+            class="flex gap-3 p-2.5 rounded-2xl border-2 transition ${
+              isLocked
+                ? 'border-emerald-500 bg-emerald-50/70'
+                : state.s2SelectedSentenceId !== null
+                ? 'border-dashed border-vermilion-500 bg-vermilion-50/30 cursor-pointer'
+                : 'border-gray-200 bg-white'
+            }"
+          >
+            <div class="w-24 sm:w-28 aspect-[16/10] rounded-xl overflow-hidden shrink-0 border border-gray-200 relative">
+              ${createImgTag(imgItem)}
+              <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/70 text-white text-[10px] font-black">#${imgItem.id}</span>
+            </div>
+            <div class="flex-1 flex flex-col justify-center min-w-0">
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="text-xs font-black text-gray-800 truncate">${imgItem.title}</span>
+                ${isLocked ? `<span class="text-[10px] font-black text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">✓ 已鎖定</span>` : ''}
+              </div>
+              ${
+                assignedSent
+                  ? `<div class="text-xs font-en text-gray-700 bg-white/90 p-2 rounded-lg border ${isLocked ? 'border-emerald-300' : 'border-amber-300'} leading-snug">
+                      ${assignedSent.en}
+                      ${!isLocked ? `<button onclick="event.stopPropagation();removeSentenceFromSlot(${imgItem.id})" class="ml-2 text-vermilion-700 font-bold underline cursor-pointer">移除</button>` : ''}
+                     </div>`
+                  : `<div class="text-xs text-gray-400 italic py-2">尚未配對（點選句子後點這裡）</div>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function checkStage2() {
+      state.s2Attempts++;
+      let wrongCount = 0;
+      MAZU_DATA.forEach(item => {
+        if (state.s2Locked.has(item.id)) return;
+        if (state.s2Slots[item.id] === item.id) {
+          state.s2Locked.add(item.id);
+        } else if (state.s2Slots[item.id]) {
+          delete state.s2Slots[item.id]; // Return incorrect ones to bank
+          wrongCount++;
+        } else {
+          wrongCount++;
+        }
+      });
+      renderStage2();
+
+      if (state.s2Locked.size === 10) {
+        state.s2Completed = true;
+        state.unlockedStages[3] = true;
+        state.unlockedStages[4] = true;
+        document.getElementById('toStage3Btn').classList.remove('hidden');
+        renderNav();
+        showToast('全部 10 句配對正確！已解鎖 Stage 3 聽讀錄音特訓！', 'success');
+      } else {
+        showToast(`已鎖定 ${state.s2Locked.size} 題正確，剩餘錯誤項目已退回句庫，請再配對！`, 'warn');
+      }
+    }
+
+    // =========================================================================
+    // 6. Stage 3: Listening & Recording Studio
+    // =========================================================================
+    function renderStage3() {
+      const item = MAZU_DATA[state.s3Index];
+      const practicedCount = Object.keys(state.s3Scores).length;
+      document.getElementById('s3ProgressPill').textContent = `${practicedCount} / 10`;
+
+      // Pills
+      document.getElementById('s3Pills').innerHTML = MAZU_DATA.map((d, i) => {
+        const active = i === state.s3Index;
+        const done = state.s3Scores[d.id] !== undefined;
+        return `
+          <button onclick="state.s3Index=${i};stopTTS();renderStage3();" class="w-8 h-8 rounded-full text-xs font-black transition cursor-pointer ${
+            active
+              ? 'bg-vermilion-700 text-white ring-2 ring-templeGold-400 scale-110'
+              : done
+              ? 'bg-emerald-100 text-emerald-800 border border-emerald-400'
+              : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+          }">${i + 1}</button>
+        `;
+      }).join('');
+
+      document.getElementById('s3ImageBox').innerHTML = createImgTag(item);
+      document.getElementById('s3MetaTag').textContent = `${item.paragraphLabel}・Sentence ${item.id} / 10`;
+      document.getElementById('s3ZhText').textContent = item.zh;
+
+      const best = state.s3Scores[item.id];
+      const bestBadge = document.getElementById('s3BestScoreBadge');
+      if (best !== undefined) {
+        bestBadge.textContent = `最高得分：${best}%`;
+        bestBadge.className = 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-black';
+      } else {
+        bestBadge.textContent = '尚未評分';
+        bestBadge.className = 'px-2 py-0.5 rounded-full bg-gray-200 text-gray-700';
+      }
+
+      // Update speed buttons
+      document.querySelectorAll('.speed-btn').forEach(btn => {
+        const s = Number(btn.dataset.speed);
+        if (s === state.s3Speed) {
+          btn.className = 'speed-btn px-2.5 py-1 rounded-lg text-xs font-black border bg-vermilion-700 text-white border-vermilion-700 cursor-pointer';
+        } else {
+          btn.className = 'speed-btn px-2.5 py-1 rounded-lg text-xs font-bold border bg-white text-gray-700 border-gray-300 hover:border-vermilion-500 cursor-pointer';
+        }
+      });
+
+      // Play my audio button state
+      const playMyBtn = document.getElementById('playMyAudioBtn');
+      playMyBtn.disabled = !state.myAudioUrls[item.id];
+
+      // Hide old feedback when switching card unless same session
+      document.getElementById('s3FeedbackBox').classList.add('hidden');
+
+      renderStage3Sentence();
+
+      // Vocab cards
+      document.getElementById('s3VocabList').innerHTML = item.vocab.map(v => `
+        <button onclick="speakWord('${v.word.replace(/'/g, "\\'")}')" class="text-left p-2.5 rounded-xl bg-white border border-templeGold-200 hover:border-vermilion-500 hover:shadow-sm transition cursor-pointer">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-en font-extrabold text-sm text-vermilion-800">${v.word}</span>
+            <span class="text-xs">🔊</span>
+          </div>
+          <div class="text-[11px] font-en text-templeGold-700 font-semibold">${v.syllables}</div>
+          <div class="text-[10px] text-gray-500">${v.kk} ${v.zh}</div>
+        </button>
+      `).join('');
+    }
+
+    function renderStage3Sentence(activeWordIdx = -1) {
+      const item = MAZU_DATA[state.s3Index];
+      const chunkOn = document.getElementById('chunkToggle').checked;
+      const box = document.getElementById('s3SentenceBox');
+
+      let globalWordCounter = 0;
+      const stressSet = new Set(item.stressWords.map(w => w.toLowerCase()));
+
+      if (chunkOn) {
+        box.innerHTML = item.chunks.map((chunk, cIdx) => {
+          const wordsHtml = chunk.split(/\s+/).map(w => {
+            const clean = w.replace(/[^a-zA-Z]/g, '').toLowerCase();
+            const isStress = stressSet.has(clean);
+            const isActive = globalWordCounter === activeWordIdx;
+            globalWordCounter++;
+            return `<span class="inline-block mr-1.5 ${isStress ? 'stress-word' : ''} ${isActive ? 'karaoke-active' : ''}">${w}</span>`;
+          }).join('');
+          const slash = cIdx < item.chunks.length - 1 ? `<span class="chunk-slash">/</span>` : '';
+          return wordsHtml + slash;
+        }).join('');
+      } else {
+        box.innerHTML = item.en.split(/\s+/).map((w, i) => {
+          const isActive = i === activeWordIdx;
+          return `<span class="inline-block mr-1.5 ${isActive ? 'karaoke-active' : ''}">${w}</span>`;
+        }).join('');
+      }
+    }
+
+    function setSpeed(s) {
+      state.s3Speed = s;
+      renderStage3();
+    }
+
+    function prevCard() {
+      if (state.s3Index > 0) {
+        state.s3Index--;
+        stopTTS();
+        renderStage3();
+      }
+    }
+    function nextCard() {
+      if (state.s3Index < MAZU_DATA.length - 1) {
+        state.s3Index++;
+        stopTTS();
+        renderStage3();
+      }
+    }
+
+    // TTS with Karaoke word-by-word highlighting
+    function stopTTS() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      renderStage3Sentence(-1);
+    }
+
+    function speakWord(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('您的瀏覽器不支援語音合成功能。', 'warn');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = 0.85;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function playSentenceTTS() {
+      if (!('speechSynthesis' in window)) {
+        showToast('您的瀏覽器不支援語音合成功能。', 'warn');
+        return;
+      }
+      stopTTS();
+      const item = MAZU_DATA[state.s3Index];
+      const utter = new SpeechSynthesisUtterance(item.en);
+      utter.lang = 'en-US';
+      utter.rate = state.s3Speed;
+
+      const words = item.en.split(/\s+/);
+      let charStarts = [];
+      let cursor = 0;
+      words.forEach(w => {
+        const pos = item.en.indexOf(w, cursor);
+        charStarts.push(pos);
+        cursor = pos + w.length;
+      });
+
+      utter.onboundary = (ev) => {
+        if (ev.name === 'word') {
+          let matchedIdx = 0;
+          for (let i = 0; i < charStarts.length; i++) {
+            if (charStarts[i] <= ev.charIndex) matchedIdx = i;
+          }
+          renderStage3Sentence(matchedIdx);
+        }
+      };
+      utter.onend = () => renderStage3Sentence(-1);
+      window.speechSynthesis.speak(utter);
+    }
+
+    // Dual Recording: MediaRecorder + SpeechRecognition
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let recognition = null;
+
+    async function toggleRecording() {
+      if (state.isRecording) {
+        stopRecording();
+        return;
+      }
+      startRecording();
+    }
+
+    async function startRecording() {
+      stopTTS();
+      const item = MAZU_DATA[state.s3Index];
+      state.isRecording = true;
+      const btn = document.getElementById('recordBtn');
+      btn.classList.add('recording-pulse', 'bg-red-600');
+      document.getElementById('recordBtnText').textContent = '停止錄音並評分';
+
+      // 1) MediaRecorder for student voice playback
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(audioChunks, { type: 'audio/webm' });
+          state.myAudioUrls[item.id] = URL.createObjectURL(blob);
+          document.getElementById('playMyAudioBtn').disabled = false;
+          stream.getTracks().forEach(t => t.stop());
+        };
+        mediaRecorder.start();
+      } catch (err) {
+        showToast('無法取得麥克風權限，請確認瀏覽器設定。', 'warn');
+      }
+
+      // 2) Web Speech API SpeechRecognition
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast('您的瀏覽器不支援即時語音辨識，但仍可錄音回放。', 'warn');
+        return;
+      }
+      recognition = new SpeechRec();
+      recognition.lang = 'en-US';
+      recognition.interimResults = true;
+      recognition.continuous = true;
+
+      let finalTranscript = '';
+      recognition.onresult = (event) => {
+        let interim = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const t = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalTranscript += t + ' ';
+          else interim += t;
+        }
+        evaluateSpeech(item, (finalTranscript + interim).trim());
+      };
+      recognition.onerror = () => {};
+      recognition.start();
+    }
+
+    function stopRecording() {
+      state.isRecording = false;
+      const btn = document.getElementById('recordBtn');
+      btn.classList.remove('recording-pulse', 'bg-red-600');
+      document.getElementById('recordBtnText').textContent = '開始朗讀錄音與評分';
+
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+      if (recognition) {
+        try { recognition.stop(); } catch (e) {}
+      }
+    }
+
+    function playMyRecording() {
+      const item = MAZU_DATA[state.s3Index];
+      const url = state.myAudioUrls[item.id];
+      if (!url) return;
+      const audio = new Audio(url);
+      audio.play();
+    }
+
+    // Tolerant normalization for proper nouns & numbers
+    function normalizeText(str) {
+      return str
+        .toLowerCase()
+        .replace(/200,000|200000/g, 'two hundred thousand')
+        .replace(/5,000,000|5 million/g, 'five million')
+        .replace(/\b100\b/g, 'one hundred')
+        .replace(/\b23rd\b/g, 'twenty third')
+        .replace(/\b3rd\b/g, 'third')
+        .replace(/zhenlan|chenlan|jenlan|jhenlan/g, 'zhenlan')
+        .replace(/dajia|tachia|da jia/g, 'dajia')
+        .replace(/mazu|matsu|ma zu/g, 'mazu')
+        .replace(/[^a-z\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function evaluateSpeech(item, transcript) {
+      if (!transcript) return;
+      const targetWords = normalizeText(item.en).split(' ');
+      const spokenSet = new Set(normalizeText(transcript).split(' '));
+      const tolerantTokens = new Set(['mazu', 'dajia', 'zhenlan', 'taiwan', 'taiwanese']);
+
+      let hit = 0;
+      const diffHtml = item.en.split(/\s+/).map(origWord => {
+        const norm = normalizeText(origWord);
+        const parts = norm.split(' ').filter(Boolean);
+        const matched = parts.length === 0 || parts.some(p => spokenSet.has(p) || tolerantTokens.has(p));
+        if (matched) hit++;
+        return `<span class="px-1.5 py-0.5 rounded font-semibold ${
+          matched ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+        }">${origWord}</span>`;
+      }).join('');
+
+      const score = Math.min(100, Math.round((hit / item.en.split(/\s+/).length) * 100));
+      const prevBest = state.s3Scores[item.id] || 0;
+      if (score >= prevBest) state.s3Scores[item.id] = score;
+
+      document.getElementById('s3FeedbackBox').classList.remove('hidden');
+      document.getElementById('s3TranscriptText').textContent = `“${transcript}”`;
+      document.getElementById('s3DiffWords').innerHTML = diffHtml;
+      const pill = document.getElementById('s3ScorePill');
+      pill.textContent = `命中率 ${score}%`;
+      pill.className = `px-2.5 py-0.5 rounded-full text-xs font-black ${
+        score >= 80 ? 'bg-emerald-100 text-emerald-800' : score >= 50 ? 'bg-amber-100 text-amber-800' : 'bg-vermilion-100 text-vermilion-800'
+      }`;
+
+      document.getElementById('s3ProgressPill').textContent = `${Object.keys(state.s3Scores).length} / 10`;
+      document.getElementById('s3BestScoreBadge').textContent = `最高得分：${state.s3Scores[item.id]}%`;
+      document.getElementById('s3BestScoreBadge').className = 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-black';
+    }
+
+    // =========================================================================
+    // 7. Certificate
+    // =========================================================================
+    function updateCertificate() {
+      document.getElementById('certClass').textContent = document.getElementById('inputClass').value || '（班級）';
+      document.getElementById('certSeat').textContent = document.getElementById('inputSeat').value || '（座號）';
+      document.getElementById('certName').textContent = document.getElementById('inputName').value || '（姓名）';
+
+      document.getElementById('certS1Attempts').textContent = `${state.s1Attempts} 次`;
+      document.getElementById('certS2Accuracy').textContent = `${state.s2Locked.size} / 10`;
+
+      const scores = Object.values(state.s3Scores);
+      const avg = scores.length > 0 ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
+      document.getElementById('certS3Avg').textContent = `${avg}%`;
+      document.getElementById('certPracticed').textContent = `${scores.length} / 10`;
+
+      const now = new Date();
+      document.getElementById('certDate').textContent = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      shuffleStage1();
+      initStage2();
+      renderNav();
+      updateCertificate();
+    });
+  </script>
+</body>
+</html>
